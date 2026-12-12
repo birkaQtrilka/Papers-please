@@ -82,6 +82,9 @@ public sealed class PaperThrowController : MonoBehaviour
     [SerializeField] private float _controllerSpatialBlend = 1f;
     [SerializeField] private float _controllerMinDistance = 1f;
     [SerializeField] private float _controllerMaxDistance = 50f;
+    [Header("Hint")]
+    [Tooltip("Optional. Shown over the ball while the player can start a drag.")]
+    [SerializeField] private ThrowHintVisual _hint;
 
     public UnityEvent Thrown;
 
@@ -136,6 +139,16 @@ public sealed class PaperThrowController : MonoBehaviour
         return source;
     }
 
+    private void ShowHint(CrumpledPaperBall ball)
+    {
+        if (_hint != null) _hint.Show(ball);
+    }
+
+    private void HideHint()
+    {
+        if (_hint != null) _hint.Hide();
+    }
+
     public void PlayAudio(AudioResource resource)
     {
         if (resource == null) return;
@@ -186,6 +199,7 @@ public sealed class PaperThrowController : MonoBehaviour
 
         try
         {
+            ShowHint(ball);
             while (true)
             {
                 if (shouldAbort())
@@ -202,6 +216,7 @@ public sealed class PaperThrowController : MonoBehaviour
                         hasShot = false;
                         HidePreview();
                         SetCameraFrozen(false);
+                        ShowHint(ball);
                     }
                     yield return null;
                     continue;
@@ -217,6 +232,7 @@ public sealed class PaperThrowController : MonoBehaviour
                         dragStart = _pointer.ReadValue<Vector2>();
                         smoothedPull = Vector2.zero;
                         SetCameraFrozen(true);
+                        HideHint();
                     }
                 }
                 else if (_press.IsPressed())
@@ -243,12 +259,13 @@ public sealed class PaperThrowController : MonoBehaviour
                     HidePreview();
                     SetCameraFrozen(false);
                     if (hasShot) break;
+                    ShowHint(ball);
                 }
 
                 yield return null;
             }
-
             // 2. Throw. Same position and velocity the preview used.
+            HideHint();
             ball.Launch(shot, UnityEngine.Random.onUnitSphere * _spin);
             PlayAudio(_launch);
             Thrown?.Invoke();
@@ -269,6 +286,7 @@ public sealed class PaperThrowController : MonoBehaviour
         }
         finally
         {
+            HideHint();  
             HidePreview();
             SetCameraFrozen(false);
             _pointer.Disable();

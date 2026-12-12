@@ -96,7 +96,6 @@ public sealed class CrumpledPaperBall : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         GameObject hitObject = collision.collider.gameObject;
-        Debug.Log($"CrumpledPaperBall collided with {hitObject.name} (layer {hitObject.layer})");
 
         if (_npcLayer != -1 && hitObject.layer == _npcLayer)
         {
