@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1233149941 &-5140968745998346886
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hey5_{-5140968745998346886}
+  m_AudioClip: {fileID: 8300000, guid: a7de9392ba9f0c749ac971acd73a6649, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &-832714414284716553
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hey3_{-832714414284716553}
+  m_AudioClip: {fileID: 8300000, guid: 55570a392ac26444584fbd1aaf91db47, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &378833764898716261
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hey1_{378833764898716261}
+  m_AudioClip: {fileID: 8300000, guid: d8e123a158e95064484b57fdd2cf01e1, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &1052940435657950517
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hey2_{1052940435657950517}
+  m_AudioClip: {fileID: 8300000, guid: e718a84b418fc454dbd32eb9e7705cc4, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1233149941 &6253380687780380419
+AudioContainerElement:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: hey4_{6253380687780380419}
+  m_AudioClip: {fileID: 8300000, guid: 84548e4f561943244a59cc4ee284a944, type: 3}
+  m_Volume: 0
+  m_Enabled: 1
+--- !u!1307931743 &6418180475301049370
+AudioRandomContainer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: angry-hey
+  m_Volume: 0
+  m_Pitch: 0
+  m_AutomaticTriggerTime: 0
+  m_LoopCount: 1
+  m_VolumeRandomizationRange: {x: 0, y: 0}
+  m_PitchRandomizationRange: {x: -41.379578, y: 206.89644}
+  m_AutomaticTriggerTimeRandomizationRange: {x: 0, y: 0}
+  m_LoopCountRandomizationRange: {x: 0, y: 0}
+  m_Elements:
+  - {fileID: 378833764898716261}
+  - {fileID: 1052940435657950517}
+  - {fileID: -832714414284716553}
+  - {fileID: 6253380687780380419}
+  - {fileID: -5140968745998346886}
+  m_AvoidRepeatingLast: 0
+  m_PlaybackMode: 2
+  m_TriggerMode: 1
+  m_AutomaticTriggerMode: 1
+  m_LoopMode: 1
+  m_VolumeRandomizationEnabled: 0
+  m_PitchRandomizationEnabled: 1
+  m_AutomaticTriggerTimeRandomizationEnabled: 0
+  m_LoopCountRandomizationEnabled: 0

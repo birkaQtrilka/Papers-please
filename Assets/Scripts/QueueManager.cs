@@ -108,7 +108,7 @@ public class QueueManager : MonoBehaviour
 
     IEnumerator AddNpcToQueue(NPC instance)
     {
-        if(instance == null)
+        if (instance == null)
         {
             yield break;
         }
@@ -117,10 +117,37 @@ public class QueueManager : MonoBehaviour
         WobbleCurveFollow wobble = new(curveFollower, npc_wobble_speed, npc_wobble_amplitude);
 
         curveFollower.LastPoint = npcFollowData.path.points.Count - _npcInstances.Count;
-        curveFollower.OnFinishedWalking += () => {
-            if(_npcInstances.Count > 1)
+        curveFollower.OnFinishedWalking += () =>
+        {
+            if (_roundEnded)
             {
-                OnWalkerStopedInQueue(curveFollower, instance);
+                OnWalkerStopedAtDesk(curveFollower, instance);
+                return;
+            }
+
+            int index = _npcInstances.IndexOf(instance);
+            int deskPoint = npcFollowData.path.points.Count - 1;
+            int desiredPoint = deskPoint - Mathf.Max(0, index);
+            bool waitingForStamp = _pendingPaper || stampManager.IsStamping;
+
+            if (curveFollower.LastPoint < deskPoint)
+            {
+                if (waitingForStamp || curveFollower.LastPoint >= desiredPoint)
+                {
+                    OnWalkerStopedInQueue(curveFollower, instance);
+                }
+                else
+                {
+                    // StampFinished already fired while this NPC was walking to its queue spot.
+                    curveFollower.LastPoint++;
+                    instance.StartCoroutine(curveFollower.WalkLoop());
+                }
+                return;
+            }
+
+            if (waitingForStamp)
+            {
+                WaitForStampThenDesk(curveFollower, instance);
             }
             else
             {
@@ -169,12 +196,39 @@ public class QueueManager : MonoBehaviour
     {
         void self()
         {
+            if (_roundEnded || npc == null)
+            {
+                stampManager.PaperTrashed.RemoveListener(self);
+                stampManager.StampFinished.RemoveListener(self);
+                _queueAdvanceListeners.Remove(self);
+                return;
+            }
+
+            int index = _npcInstances.IndexOf(npc);
+            int desiredPoint = npcFollowData.path.points.Count - 1 - Mathf.Max(0, index);
+            if (walker.LastPoint >= desiredPoint) return;
+
+            stampManager.PaperTrashed.RemoveListener(self);
+            stampManager.StampFinished.RemoveListener(self);
+            _queueAdvanceListeners.Remove(self);
+            walker.LastPoint++;
+            npc.StartCoroutine(walker.WalkLoop());
+        }
+
+        _queueAdvanceListeners.Add(self);
+        stampManager.PaperTrashed.AddListener(self);
+        stampManager.StampFinished.AddListener(self);
+    }
+
+    void WaitForStampThenDesk(CurveFollower walker, NPC npc)
+    {
+        void self()
+        {
             stampManager.PaperTrashed.RemoveListener(self);
             stampManager.StampFinished.RemoveListener(self);
             _queueAdvanceListeners.Remove(self);
             if (_roundEnded || npc == null) return;
-            walker.LastPoint++;
-            npc.StartCoroutine(walker.WalkLoop());
+            OnWalkerStopedAtDesk(walker, npc);
         }
 
         _queueAdvanceListeners.Add(self);
@@ -240,6 +294,7 @@ public class QueueManager : MonoBehaviour
     {
         _roundEnded = true;
         _paperReady = false;
+        _pendingPaper = false;
         countdownTimer.StopTimer();
         stampManager.EndRound();
         ClearQueueListeners();
