@@ -177,11 +177,13 @@ public class StampManager : MonoBehaviour
         }
         CrumpledPaperBall ball = CrumpledPaperBall.Create(model, ballRadius);
 
-        // Aim, throw, wait for hit/miss. The callback fires at the moment of resolution.
         yield return _paperThrow.Run(ball, () => _roundEnded, hit =>
         {
-            // The throw replaces the stamp's right/wrong scoring for this paper.
-            ApplyNormalPaperResult(hit, hit ? _throwHitPoints : _throwMissPoints);
+            bool correct = stampData.Approved == stampData.DocData.shouldApprove;
+            int guessPoints = correct ? _correctPoints : _wrongPoints;
+            int throwPoints = hit ? _throwHitPoints : _throwMissPoints;
+
+            ApplyNormalPaperResult(correct, guessPoints + throwPoints);
             scoreUI.UpdateScore(Score);
         });
 

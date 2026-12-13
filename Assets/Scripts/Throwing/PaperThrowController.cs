@@ -6,16 +6,6 @@ using UnityEngine.Audio;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-public static class MyUtil
-{
-    public static T GetRandom<T>(this T[] arr)
-    {
-        if (arr == null || arr.Length == 0) throw new ArgumentException("Array is null or empty");
-        int index = UnityEngine.Random.Range(0, arr.Length);
-        return arr[index];
-    }
-}
-
 /// <summary>
 /// Slingshot-style throw: drag left/right to aim, pull DOWN for power, release to throw.
 /// The trajectory preview is simulated with the same stepping PhysX uses (semi-implicit Euler at
@@ -85,6 +75,8 @@ public sealed class PaperThrowController : MonoBehaviour
     [Header("Hint")]
     [Tooltip("Optional. Shown over the ball while the player can start a drag.")]
     [SerializeField] private ThrowHintVisual _hint;
+    [Tooltip("Optional. Shown above the trash bin whenever a crumbled paper is active.")]
+    [SerializeField] private TrashBinArrowVisual _binArrow;
 
     public UnityEvent Thrown;
 
@@ -104,7 +96,7 @@ public sealed class PaperThrowController : MonoBehaviour
         _pointer = new InputAction("ThrowPointer", InputActionType.Value, "<Pointer>/position");
         _press = new InputAction("ThrowPress", InputActionType.Button, "<Mouse>/leftButton");
         _press.AddBinding("<Touchscreen>/primaryTouch/press");
-
+        HideBinArrow();
         CreatePooledAudioSource();
 
         if (_line != null)
@@ -147,6 +139,15 @@ public sealed class PaperThrowController : MonoBehaviour
     private void HideHint()
     {
         if (_hint != null) _hint.Hide();
+    }
+    private void ShowBinArrow()
+    {
+        if (_binArrow != null) _binArrow.Show();
+    }
+
+    private void HideBinArrow()
+    {
+        if (_binArrow != null) _binArrow.Hide();
     }
 
     public void PlayAudio(AudioResource resource)
@@ -200,6 +201,7 @@ public sealed class PaperThrowController : MonoBehaviour
         try
         {
             ShowHint(ball);
+            ShowBinArrow();
             while (true)
             {
                 if (shouldAbort())
@@ -266,6 +268,7 @@ public sealed class PaperThrowController : MonoBehaviour
             }
             // 2. Throw. Same position and velocity the preview used.
             HideHint();
+            HideBinArrow();
             ball.Launch(shot, UnityEngine.Random.onUnitSphere * _spin);
             PlayAudio(_launch);
             Thrown?.Invoke();
@@ -287,6 +290,7 @@ public sealed class PaperThrowController : MonoBehaviour
         finally
         {
             HideHint();  
+            HideBinArrow();
             HidePreview();
             SetCameraFrozen(false);
             _pointer.Disable();

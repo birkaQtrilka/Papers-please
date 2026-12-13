@@ -320,7 +320,7 @@ public class QueueManager : MonoBehaviour
         instance.SetModel(npcVariants[Random.Range(0, npcVariants.Length)]);
 
         InitNPC(instance);
-        instance.transform.Find("GameOverPaper/ScoreText").GetComponent<TextMeshPro>().text = $"Score: {stampManager.Score}";
+        instance.transform.Find("GameOverPaper/Model/Quad/ScoreText").GetComponent<TextMeshPro>().text = $"Score: {stampManager.Score}";
         hudFade.TriggerFadeOut();
 
         StartCoroutine(AddNpcToQueue(instance));
