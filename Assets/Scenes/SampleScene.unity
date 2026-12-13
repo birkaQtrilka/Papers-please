@@ -11513,9 +11513,9 @@ MonoBehaviour:
   _correctPoints: 100
   _wrongPoints: -50
   _paperThrow: {fileID: 129277726}
-  _crumpleChance: 0.2
-  _throwHitPoints: 150
-  _throwMissPoints: -75
+  _crumpleChance: 0.515
+  _throwHitPoints: 40
+  _throwMissPoints: -20
   _throwSpot: {fileID: 542789478}
   _crumpleDuration: 0.35
   _crumpleCurve:

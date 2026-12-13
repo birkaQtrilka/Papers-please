@@ -253,9 +253,13 @@ public class QueueManager : MonoBehaviour
         paperAS.Play();
         toWatchFollow.OnFinishedWalking += () => {
             toWatchFollow.RemoveSubscriptions();
-            
+
             npc.PaperObject.SetParent(watchSpot);
-            if (isResultNPC) return;
+            if (isResultNPC)
+            {
+                SetLayerRecursively(npc.PaperModel.gameObject, LayerMask.NameToLayer("NonPixelated"));
+                return;
+            }
             if (_roundEnded)
             {
                 npc.PaperModel.gameObject.layer = LayerMask.NameToLayer("Default");
@@ -264,8 +268,14 @@ public class QueueManager : MonoBehaviour
             _lastStampData = new StampData(false, npc.DocData, npc.PaperObject, npc.PaperModel.transform);
             npc.PaperModel.gameObject.layer = LayerMask.NameToLayer("NonPixelated");
             _paperReady = true;
-
         };
+    }
+
+    void SetLayerRecursively(GameObject obj, int layer)
+    {
+        obj.layer = layer;
+        foreach (Transform child in obj.transform)
+            SetLayerRecursively(child.gameObject, layer);
     }
 
     public void OnPaperEvaluated(bool approved)
