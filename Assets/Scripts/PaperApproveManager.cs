@@ -19,23 +19,27 @@ public class PaperApproveManager : MonoBehaviour
     [SerializeField] RectTransform renderImageRect;
 
     GameObject _lastSelection;
+    bool _isExploding;
 
     void Update()
     {
+        if (_isExploding) return;
+
         Ray ray = GetWorldRay();
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, _paperLayer))
         {
-            if(_lastSelection != null) _lastSelection.SetActive(false);
+            if (_lastSelection != null) _lastSelection.SetActive(false);
             var copy = _lastSelection;
             _lastSelection = hit.collider.transform.GetChild(0).gameObject;
             _lastSelection.SetActive(true);
 
-            if(copy != _lastSelection)
+            if (copy != _lastSelection)
             {
                 selectSound.Play();
             }
 
-            if (Input.GetMouseButtonDown(0)) {
+            if (Input.GetMouseButtonDown(0))
+            {
 
                 OnFieldCLick(hit.collider.gameObject.name);
 
@@ -44,7 +48,7 @@ public class PaperApproveManager : MonoBehaviour
         }
         else
         {
-            if(_lastSelection != null)
+            if (_lastSelection != null)
             {
                 _lastSelection.SetActive(false);
                 _lastSelection = null;
@@ -112,21 +116,22 @@ public class PaperApproveManager : MonoBehaviour
                 SceneManager.LoadScene(1);
         }));
     }
+
     void OnResetClick()
     {
-            if (sceneTransitionManager != null)
-            {
-                sceneTransitionManager.FadeIn(() => SceneManager.LoadScene(1));
-            }
-            else
-                SceneManager.LoadScene(1);
+        if (sceneTransitionManager != null)
+        {
+            sceneTransitionManager.FadeIn(() => SceneManager.LoadScene(1));
+        }
+        else
+            SceneManager.LoadScene(1);
     }
 
     void OnQuitClick()
     {
         StartCoroutine(BombExplosionCoroutine(() =>
         {
-            if(sceneTransitionManager != null)
+            if (sceneTransitionManager != null)
             {
                 sceneTransitionManager.FadeIn(() => PauseManager.QuitApplication());
             }
@@ -137,6 +142,12 @@ public class PaperApproveManager : MonoBehaviour
 
     IEnumerator BombExplosionCoroutine(Action action)
     {
+        _isExploding = true;
+        if (_lastSelection != null)
+        {
+            _lastSelection.SetActive(false);
+            _lastSelection = null;
+        }
         bomb.Explode();
         yield return new WaitForSeconds(explosionDuration);
         action();

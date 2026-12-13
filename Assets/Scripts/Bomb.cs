@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Bomb : MonoBehaviour
@@ -40,35 +41,39 @@ public class Bomb : MonoBehaviour
         rb.AddForce(velocity, ForceMode.Impulse);
         fuseBurnPs.Play();
     }
+
     [ContextMenu("Explode")]
-    public void Explode() 
+    public void Explode()
     {
         fuseBurnPs.Clear();
         fuseBurnPs.Stop();
         explosionAS.Play();
         explosionPs.Play();
         cameraShake.AddShake(shakePower, shakeDuration);
+        transform.Find("Model").gameObject.SetActive(false);
         ExplodeForce();
     }
 
     public void ExplodeForce()
     {
         Collider[] colliders = Physics.OverlapSphere(transform.position, explosionRadius);
+        HashSet<Rigidbody> affectedBodies = new HashSet<Rigidbody>();
 
         foreach (Collider nearbyObject in colliders)
         {
-            if (!nearbyObject.TryGetComponent<Rigidbody>(out var rb) || rb.gameObject.name == "Bomb2") continue;
-            rb.isKinematic = false;
-            
-            rb.AddExplosionForce(
+            Rigidbody targetRb = nearbyObject.attachedRigidbody;
+            if (targetRb == null || targetRb.gameObject.name == "Bomb2" || !affectedBodies.Add(targetRb))
+                continue;
+
+            targetRb.isKinematic = false;
+
+            targetRb.AddExplosionForce(
                 explosionForce,
                 transform.position,
                 explosionRadius,
                 upwardsModifier,
                 ForceMode.Impulse
             );
-
         }
-
     }
 }

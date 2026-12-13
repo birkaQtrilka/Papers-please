@@ -41,7 +41,6 @@ public class QueueManager : MonoBehaviour
 
 
     float _timer;
-    bool _walkOut;
     readonly List<NPC> _npcInstances = new List<NPC>();
 
     StampData _lastStampData;
@@ -92,7 +91,7 @@ public class QueueManager : MonoBehaviour
 
     void CheckScore()
     {
-        if(stampManager.Score < 0)
+        if (stampManager.Score < 0)
         {
             CallOffNPCs();
         }
@@ -247,7 +246,7 @@ public class QueueManager : MonoBehaviour
             return;
         }
 
-        CurveFollower toWatchFollow = new (paperFollowData, npc.PaperObject);
+        CurveFollower toWatchFollow = new(paperFollowData, npc.PaperObject);
         //WobbleCurveFollow wobble = new(toWatchFollow); 
         StartCoroutine(toWatchFollow.WalkLoop(watchSpot, watchLerp));
         paperAS.Play();
@@ -258,6 +257,7 @@ public class QueueManager : MonoBehaviour
             if (isResultNPC)
             {
                 SetLayerRecursively(npc.PaperModel.gameObject, LayerMask.NameToLayer("NonPixelated"));
+                SetupResultPaperPhysics(npc);
                 return;
             }
             if (_roundEnded)
@@ -269,6 +269,80 @@ public class QueueManager : MonoBehaviour
             npc.PaperModel.gameObject.layer = LayerMask.NameToLayer("NonPixelated");
             _paperReady = true;
         };
+    }
+
+    void SetupResultPaperPhysics(NPC npc)
+    {
+        if (npc == null || npc.PaperObject == null) return;
+
+        if (!npc.PaperObject.TryGetComponent<Rigidbody>(out var paperRb))
+            paperRb = npc.PaperObject.gameObject.AddComponent<Rigidbody>();
+
+        paperRb.isKinematic = true;
+        paperRb.useGravity = true;
+
+        foreach (MeshCollider mc in npc.PaperObject.GetComponentsInChildren<MeshCollider>(true))
+        {
+            mc.convex = true;
+        }
+
+        bool hasBodyCollider = npc.PaperObject.GetComponent<Collider>() != null ||
+                               (npc.PaperModel != null && npc.PaperModel.GetComponent<Collider>() != null) ||
+                               npc.PaperObject.GetComponentInChildren<MeshCollider>(true) != null;
+
+        if (!hasBodyCollider)
+        {
+            BoxCollider box = npc.PaperObject.gameObject.AddComponent<BoxCollider>();
+            Bounds localBounds = new Bounds(Vector3.zero, new Vector3(0.2f, 0.02f, 0.3f));
+
+            if (npc.PaperModel != null)
+            {
+                Renderer[] renderers = npc.PaperModel.GetComponentsInChildren<Renderer>(true);
+                bool hasRendererBounds = false;
+
+                foreach (Renderer r in renderers)
+                {
+                    if (r.GetComponent<TMP_Text>() != null) continue;
+
+                    Bounds wb = r.bounds;
+                    Vector3 min = wb.min;
+                    Vector3 max = wb.max;
+
+                    Vector3[] corners =
+                    {
+                        new Vector3(min.x, min.y, min.z),
+                        new Vector3(min.x, min.y, max.z),
+                        new Vector3(min.x, max.y, min.z),
+                        new Vector3(min.x, max.y, max.z),
+                        new Vector3(max.x, min.y, min.z),
+                        new Vector3(max.x, min.y, max.z),
+                        new Vector3(max.x, max.y, min.z),
+                        new Vector3(max.x, max.y, max.z),
+                    };
+
+                    for (int i = 0; i < corners.Length; i++)
+                    {
+                        Vector3 localPoint = npc.PaperObject.InverseTransformPoint(corners[i]);
+                        if (!hasRendererBounds)
+                        {
+                            localBounds = new Bounds(localPoint, Vector3.zero);
+                            hasRendererBounds = true;
+                        }
+                        else
+                        {
+                            localBounds.Encapsulate(localPoint);
+                        }
+                    }
+                }
+            }
+
+            box.center = localBounds.center;
+            box.size = new Vector3(
+                Mathf.Max(localBounds.size.x, 0.02f),
+                Mathf.Max(localBounds.size.y, 0.02f),
+                Mathf.Max(localBounds.size.z, 0.02f)
+            );
+        }
     }
 
     void SetLayerRecursively(GameObject obj, int layer)
@@ -335,7 +409,6 @@ public class QueueManager : MonoBehaviour
         hudFade.TriggerFadeOut();
         bomb.Throw(bombThrowVelocity);
 
-        _walkOut = true;
         documents.Clear();
         if (trashReadyPaper)
         {
@@ -378,7 +451,7 @@ public class QueueManager : MonoBehaviour
         if (documents.Count == 0) return;
 
         _timer -= Time.deltaTime;
-        if(_timer <= 0)
+        if (_timer <= 0)
         {
             ResetTimer();
             StartCoroutine(AddNpcToQueue(SpawnNPC()));
@@ -388,12 +461,12 @@ public class QueueManager : MonoBehaviour
     [ContextMenu("SpawnRandomNPC")]
     public void SpawnRandomNPC()
     {
-         StartCoroutine(AddNpcToQueue(SpawnNPC()));
+        StartCoroutine(AddNpcToQueue(SpawnNPC()));
     }
 
     public void ResetTimer()
     {
         _timer = Random.Range(_timerMinMax.x, _timerMinMax.y);
     }
-    
+
 }

@@ -185,6 +185,14 @@ public class StampManager : MonoBehaviour
 
             ApplyNormalPaperResult(correct, guessPoints + throwPoints);
             scoreUI.UpdateScore(Score);
+            if (hit)
+            {
+                TextFloaterFactory.Create("+"+throwPoints, ball.transform.position, Color.green);
+            }
+            else
+            {
+                TextFloaterFactory.Create(""+throwPoints, ball.transform.position, Color.red);
+            }
         });
 
         Destroy(ball.gameObject, _ballCleanupDelay);
